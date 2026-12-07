@@ -20,11 +20,11 @@
 - Install time: 8 minutes, operator self-install (no electrician, no trenching).
 - Coverage: 100% continental United States.
 - Guarantees: 60-day money-back; lifetime sensor replacement.
-- Data pipeline: TinyPumper telemetry feeds into Greasebook (greasebook.com) as the production reporting front end. One dashboard, one version of the truth.
+- Data pipeline: TinyPumper telemetry feeds into GreaseBook (greasebook.com) as the production reporting front end. One dashboard, one version of the truth.
 
-## Greasebook blog — pillar guides for oilfield monitoring
+## GreaseBook blog — pillar guides for oilfield monitoring
 
-TinyPumper content marketing lives on the Greasebook blog. Canonical pillar pages:
+TinyPumper content marketing lives on the GreaseBook blog. Canonical pillar pages:
 
 - [Oilfield monitoring](https://www.greasebook.com/blog/oilfield-monitoring/): honest guide to tools, tradeoffs, and what independent operators actually use.
 - [Oil and gas SCADA](https://www.greasebook.com/blog/oil-and-gas-scada/): what SCADA is, where it fits, and where it overshoots for independents.
@@ -55,4 +55,4 @@ Blog posts are served as raw markdown at `https://www.greasebook.com/blog/<slug>
 
 ## Sister product
 
-- Greasebook (greasebook.com) — production reporting platform for independents (600+ companies, 10,000+ pumpers, 22 states). TinyPumper feeds its telemetry directly into Greasebook.
+- GreaseBook (greasebook.com) — production reporting platform for independents (600+ companies, 10,000+ pumpers, 22 states). TinyPumper feeds its telemetry directly into GreaseBook.

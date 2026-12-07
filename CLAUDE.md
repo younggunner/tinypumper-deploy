@@ -34,7 +34,7 @@ HTML page missing the include.
 Design system rules for TinyPumper pages live in
 `Mission_Control/docs/Infrastructure/Skills/tinypumper-design-system.md` (warm
 cream palette, Libre Baskerville + Outfit, gold CTAs, the full token table, and
-what must never cross over from Greasebook). That doc is the OWNER: do not
+what must never cross over from GreaseBook). That doc is the OWNER: do not
 restate its rules here or anywhere else. Moved out of `Mission_Control/CLAUDE.md`
 on 2026-09-11 so both brands' visual systems sit side by side in `Skills/`.
 

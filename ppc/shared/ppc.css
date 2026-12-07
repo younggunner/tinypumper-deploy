@@ -239,7 +239,7 @@ ul,ol{list-style:none}
 @media(max-width:768px){.gear-grid{grid-template-columns:1fr;gap:24px}.gear-card{padding:20px}.gear-card__img{width:75vw;height:75vw;max-width:340px;max-height:340px}}
 @media(max-width:480px){.gear-grid{grid-template-columns:1fr}.gear-card__img{width:85vw;height:85vw;max-width:380px;max-height:380px}}
 
-/* Greasebook Integration Layout */
+/* GreaseBook Integration Layout */
 .integration__layout{display:flex;align-items:center;gap:60px}
 .integration__content{flex:1.2;min-width:0}
 .integration__video{flex:1;display:flex;justify-content:center}
