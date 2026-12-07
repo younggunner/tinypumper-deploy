@@ -38,8 +38,8 @@ PAGES = [
         "key": "terms",
         "source": GB_ROOT / "_posts" / "2026-07-24-greasebook-tinypumper-terms-of-service.md",
         "out": TP_ROOT / "terms" / "index.html",
-        "title": "GreaseBook & TinyPumper Terms of Service | TinyPumper",
-        "description": "The terms that govern use of our websites, the GreaseBook software, and TinyPumper services.",
+        "title": "GreaseBook, TinyPumper & GreaseSheets Terms of Service | TinyPumper",
+        "description": "The terms that govern use of our websites, the GreaseBook software, GreaseSheets, and TinyPumper services.",
         "canonical": "https://tinypumper.com/terms/",
     },
 ]
