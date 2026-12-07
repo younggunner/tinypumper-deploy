@@ -175,3 +175,118 @@
     window.addEventListener('pagehide', send);
   } catch (e) { /* never break the page */ }
 })();
+
+/* --- Known-visitor visit capture (spec 4.5, Greg 2026-12-03) ---
+   One POST per page load only when gb_uid is already on the URL, a cookie,
+   or localStorage. Never mint an id. Never retry. Never block the page.
+   Does not write the first-touch cookie. Beacon body is text/plain JSON
+   (safelisted; visit-capture still parses with req.json()). */
+(function () {
+  try {
+    var EP = 'https://nhdethynnmgrqlswqiqj.supabase.co/functions/v1/visit-capture';
+    var BRAND = 'tp';
+    function clean(v) {
+      var s = String(v == null ? '' : v).trim();
+      if (!s) return '';
+      if (/^_+$/.test(s)) return '';
+      if (/^\(?not.?set\)?$/i.test(s)) return '';
+      if (/^\(none\)$/i.test(s)) return '';
+      if (/^(undefined|null)$/i.test(s)) return '';
+      if (/^\[empty\]$/i.test(s)) return '';
+      return s;
+    }
+    function readCookie(n) {
+      var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    }
+function gbUidResolveAndStore(allowMint) {
+  function isUuid(v) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || '').trim());
+  }
+  function readCookie(n) {
+    var m = (document.cookie || '').match(new RegExp('(?:^|; )' + n + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function parentDomain() {
+    var h = '';
+    try { h = String(window.location.hostname || '').toLowerCase(); } catch (e) { h = ''; }
+    if (h === 'tinypumper.com' || (h.length > 15 && h.slice(-15) === '.tinypumper.com')) return '.tinypumper.com';
+    if (h === 'greasebook.com' || (h.length > 15 && h.slice(-15) === '.greasebook.com')) return '.greasebook.com';
+    return '';
+  }
+  var fromUrl = false;
+  var uid = '';
+  try {
+    var q = String(new URLSearchParams(window.location.search).get('gb_uid') || '').trim();
+    if (isUuid(q)) { uid = q; fromUrl = true; }
+  } catch (e) {}
+  if (!uid) {
+    try {
+      var c = String(readCookie('gb_uid') || '').trim();
+      if (isUuid(c)) uid = c;
+    } catch (e) {}
+  }
+  if (!uid) {
+    try {
+      var ls = String(localStorage.getItem('gb_uid') || '').trim();
+      if (isUuid(ls)) uid = ls;
+    } catch (e) {}
+  }
+  if (!uid && allowMint) {
+    try {
+      if (window.crypto && crypto.randomUUID) uid = crypto.randomUUID();
+    } catch (e) { uid = ''; }
+    if (!uid) {
+      uid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (ch) {
+        var r = Math.random() * 16 | 0;
+        var n = ch === 'x' ? r : (r & 0x3 | 0x8);
+        return n.toString(16);
+      });
+    }
+  }
+  if (!uid) return '';
+  var existing = '';
+  try { existing = String(readCookie('gb_uid') || '').trim(); } catch (e) { existing = ''; }
+  if (isUuid(existing) && existing !== uid && !fromUrl) uid = existing;
+  try { localStorage.setItem('gb_uid', uid); } catch (e) {}
+  try {
+    var exp = new Date(Date.now() + 90 * 86400000).toUTCString();
+    var parts = 'gb_uid=' + encodeURIComponent(uid) + ';expires=' + exp + ';path=/;SameSite=Lax;Secure';
+    var d = parentDomain();
+    if (d) parts += ';domain=' + d;
+    document.cookie = parts;
+  } catch (e) {}
+  return uid;
+}
+    var p = new URLSearchParams(window.location.search);
+    var uid = gbUidResolveAndStore(false);
+    if (!uid) return;
+    var body = JSON.stringify({
+      gb_uid: uid.slice(0, 64),
+      visited_at: new Date().toISOString(),
+      source: clean(p.get('utm_source') || ''),
+      medium: clean(p.get('utm_medium') || ''),
+      campaign: clean(p.get('utm_campaign') || ''),
+      gclid: clean(p.get('gclid') || ''),
+      msclkid: clean(p.get('msclkid') || ''),
+      fbclid: clean(p.get('fbclid') || ''),
+      landing_page: String(window.location.href || '').slice(0, 500),
+      brand: BRAND
+    });
+    var sent = false;
+    if (typeof navigator.sendBeacon === 'function') {
+      try {
+        sent = navigator.sendBeacon(EP, new Blob([body], { type: 'text/plain;charset=UTF-8' })) === true;
+      } catch (err) { sent = false; }
+    }
+    if (!sent && typeof fetch === 'function') {
+      fetch(EP, {
+        method: 'POST',
+        body: body,
+        headers: { 'content-type': 'text/plain;charset=UTF-8' },
+        keepalive: true,
+        mode: 'no-cors'
+      }).catch(function () {});
+    }
+  } catch (e) { /* never break the page */ }
+})();
