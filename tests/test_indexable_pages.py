@@ -68,6 +68,19 @@ class IndexablePages(unittest.TestCase):
                 self.assertTrue(text.strip())
         self.assertEqual(len({h for h, _t in links}), len(links))
 
+    def test_support_page_keeps_contact_info_and_footer_link(self):
+        # App Store/Play reviewers need a Support URL that leads to real contact info
+        # (legal address, email, phone). Tony 2026-12-09: one email per brand.
+        html = (ROOT / "support" / "index.html").read_text()
+        for needed in ("mailto:tinypumper@greasebook.com", "tel:+18557867645",
+                       "https://calendly.com/cesar-greasebook/30min",
+                       "205 NW 63rd St., STE 360, Oklahoma City, OK 73116"):
+            with self.subTest(needed=needed):
+                self.assertIn(needed, html)
+        self.assertNotIn("greasebook.com/support", html)
+        footer = (ROOT / "index.html").read_text().split('<footer', 1)[1]
+        self.assertIn('<a href="/support/">Support</a>', footer)
+
 
 if __name__ == "__main__":
     unittest.main()
